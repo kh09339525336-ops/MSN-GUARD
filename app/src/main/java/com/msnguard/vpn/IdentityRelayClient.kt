@@ -33,8 +33,8 @@ import java.math.BigInteger
 
 /** Worker-only account enrollment. The injected HMAC is an abuse barrier, not anti-clone. */
 object IdentityRelayClient {
-    const val RELAY_A = "https://msnguard-identity-relay-a.msnguard-edge-one.workers.dev"
-    const val RELAY_B = "https://msnguard-identity-relay-b.msnguard-edge-two.workers.dev"
+    const val RELAY_A = "https://edge-enroll-api.notes-sync-1492.workers.dev"
+    const val RELAY_B = RELAY_A
     const val REGISTER_PATH = "/v0a4471/reg"
     const val ENROLL_PATH_PREFIX = "/v0a4471/reg/"
     const val AUTH_TIMESTAMP = "X-MSN-Timestamp"
@@ -49,7 +49,7 @@ object IdentityRelayClient {
     private const val API_PRIMARY = "api.devices.cloudflare.com"
     private const val API_LEGACY = "api.cloudflareclient.com"
     private val API_EDGES = listOf("104.24.4.6", "104.18.0.6")
-    val ENDPOINT_LADDER = listOf(RELAY_A, RELAY_B)
+    val ENDPOINT_LADDER = listOf(RELAY_A)
 
     data class Outcome(val success: Boolean, val error: String)
     private data class ApiRoute(val connectHost: String, val host: String)
@@ -258,17 +258,35 @@ object IdentityRelayClient {
         JcaPEMWriter(writer).use { it.writeObject(value) }
     }.toString()
 
+    /**
+     * Optional HMAC key for the relay's abuse barrier. CI substitutes a plain
+     * placeholder when no secret is configured, which is not valid Base64 —
+     * treat any blank or undecodable value as "unsigned" so we never throw
+     * before the request leaves the device.
+     */
+    private fun relayHmacKey(): ByteArray? {
+        val encoded = BuildConfig.IDENTITY_RELAY_HMAC_B64
+        if (encoded.isBlank()) return null
+        return try {
+            Base64.decode(encoded, Base64.DEFAULT).takeIf { it.isNotEmpty() }
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
+
     private fun request(endpoint: String, method: String, path: String, body: String, token: String?): JSONObject {
         repeat(2) { attempt ->
             val timestamp = System.currentTimeMillis().toString()
             val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 .joinToString("") { "%02x".format(it) }
-            val signatureInput = "$method\n$path\n$timestamp\n$nonce\n$body"
-            val mac = Mac.getInstance(AUTH_ALGORITHM).apply {
-                init(SecretKeySpec(Base64.decode(BuildConfig.IDENTITY_RELAY_HMAC_B64, Base64.DEFAULT), AUTH_ALGORITHM))
+            val signature = relayHmacKey()?.let { key ->
+                val signatureInput = "$method\n$path\n$timestamp\n$nonce\n$body"
+                val mac = Mac.getInstance(AUTH_ALGORITHM).apply {
+                    init(SecretKeySpec(key, AUTH_ALGORITHM))
+                }
+                mac.doFinal(signatureInput.toByteArray(StandardCharsets.UTF_8))
+                    .joinToString("") { "%02x".format(it) }
             }
-            val signature = mac.doFinal(signatureInput.toByteArray(StandardCharsets.UTF_8))
-                .joinToString("") { "%02x".format(it) }
             val connection = URL(endpoint + path).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = CONNECT_TIMEOUT_MS
@@ -281,7 +299,7 @@ object IdentityRelayClient {
                 connection.setRequestProperty("CF-Client-Version", "a-6.35-4471")
                 connection.setRequestProperty(AUTH_TIMESTAMP, timestamp)
                 connection.setRequestProperty(AUTH_NONCE, nonce)
-                connection.setRequestProperty(AUTH_SIGNATURE, signature)
+                if (signature != null) connection.setRequestProperty(AUTH_SIGNATURE, signature)
                 if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
                 connection.outputStream.use { it.write(body.toByteArray(StandardCharsets.UTF_8)) }
                 val code = connection.responseCode

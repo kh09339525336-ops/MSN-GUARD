@@ -1,10 +1,10 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background is a flat plate in the artwork's own border tone, so the
-         foreground's outer edge is invisible whatever mask the launcher applies. -->
+    <!-- Background is a smooth deep-sapphire radial gradient (#0E223B centre ->
+         #060B14 edges). The foreground's dark glass fades into it radially. -->
     <background android:drawable="@drawable/msnguard_icon_bg" />
-    <!-- Foreground is the full artwork. Measured: the outer neon ring sits at
-         r=334/512, inside the r=341 circle every mask is guaranteed to keep;
-         only the PCB corners and the decorative squircle frame get trimmed. -->
+    <!-- Foreground is the Rofgha Liquid Glass shield, centred and scaled so the
+         shield spans ~80% of the guaranteed-visible circle (r=341/1024), with a
+         radial edge fade so no square border ever shows inside any mask. -->
     <foreground android:drawable="@drawable/msnguard_icon_fg" />
     <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>
