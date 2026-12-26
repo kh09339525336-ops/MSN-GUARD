@@ -42,6 +42,12 @@ jobs:
           cargo install cargo-ndk
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
+      # Fork-friendly signing: use the upstream repository secrets when they
+      # exist, otherwise generate a throwaway release keystore right here on the
+      # runner so the fork builds a properly signed, installable APK with no
+      # secret setup. The credentials are exported through $GITHUB_ENV, so the
+      # Gradle step below must NOT re-read the (empty) secrets themselves —
+      # an empty env var would override keystore.env inside build.gradle.kts.
       - name: Setup signing keystore
         env:
           AETHERY_KEYSTORE_BASE64: ${{ secrets.AETHERY_KEYSTORE_BASE64 }}
@@ -49,12 +55,33 @@ jobs:
           AETHERY_KEY_ALIAS: ${{ secrets.AETHERY_KEY_ALIAS }}
           AETHERY_KEY_PASSWORD: ${{ secrets.AETHERY_KEY_PASSWORD }}
         run: |
-          echo "$AETHERY_KEYSTORE_BASE64" | base64 -d > release.keystore
+          set -e
+          if [ -n "$AETHERY_KEYSTORE_BASE64" ]; then
+            echo "Using keystore from repository secrets."
+            echo "$AETHERY_KEYSTORE_BASE64" | base64 -d > release.keystore
+            STORE_PASSWORD="$AETHERY_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$AETHERY_KEY_ALIAS"
+            KEY_PASSWORD="$AETHERY_KEY_PASSWORD"
+          else
+            echo "No keystore secrets on this fork — generating an ephemeral release keystore."
+            STORE_PASSWORD="rofgha-$(openssl rand -hex 16)"
+            KEY_ALIAS="rofgha"
+            KEY_PASSWORD="$STORE_PASSWORD"
+            keytool -genkeypair -v -keystore release.keystore -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -dname "CN=Rofgha vpn, O=Rofgha, C=IR"
+          fi
           cat > keystore.env <<EOF
-          storePassword=$AETHERY_KEYSTORE_PASSWORD
-          keyAlias=$AETHERY_KEY_ALIAS
-          keyPassword=$AETHERY_KEY_PASSWORD
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
           EOF
+          {
+            echo "AETHERY_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "AETHERY_KEY_ALIAS=$KEY_ALIAS"
+            echo "AETHERY_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Build hev-socks5-tunnel (ndk-build)
         run: |
@@ -73,20 +100,27 @@ jobs:
 
       - name: Build Release APKs
         env:
-          AETHERY_KEYSTORE_PASSWORD: ${{ secrets.AETHERY_KEYSTORE_PASSWORD }}
-          AETHERY_KEY_ALIAS: ${{ secrets.AETHERY_KEY_ALIAS }}
-          AETHERY_KEY_PASSWORD: ${{ secrets.AETHERY_KEY_PASSWORD }}
+          # Fork builds have no relay secret. A non-empty placeholder lets the
+          # app compile and sign relay requests with a useless key, so the
+          # identity client fails the signed relay ladder and falls back to
+          # direct Cloudflare registration (enrollDirect).
           MSN_IDENTITY_RELAY_HMAC: ${{ secrets.MSN_IDENTITY_RELAY_HMAC }}
           # foojay can no longer serve JDK 21, so stop Gradle trying to fetch
           # one and use the JDK installed above. auto-detect is Gradle's default.
           ORG_GRADLE_PROJECT_org.gradle.java.installations.auto-download: 'false'
         run: |
-          test -n "$MSN_IDENTITY_RELAY_HMAC" || { echo 'MSN_IDENTITY_RELAY_HMAC secret is required for relay builds' >&2; exit 1; }
+          if [ -z "$MSN_IDENTITY_RELAY_HMAC" ]; then
+            export MSN_IDENTITY_RELAY_HMAC="fork-direct-fallback"
+            echo "MSN_IDENTITY_RELAY_HMAC secret not set — using the direct-registration fallback placeholder."
+          fi
+          # Rofgha vpn ships arm64-v8a only to keep the fork build quick:
+          # targetAbi is a real app/build.gradle.kts property (splits.abi) and
+          # also limits the Rust core tasks to that ABI.
           # AGP's ABI splitter has been failing nondeterministically inside
           # IncrementalSplitterRunnable after compile/lint already passed.
           # Serialize packaging so split APK writers cannot race, and retain
           # the stacktrace if the packaging task itself fails again.
-          ./gradlew --no-parallel --max-workers=1 --stacktrace testReleaseUnitTest assembleRelease -PaetheryKeystore=release.keystore
+          ./gradlew --no-parallel --max-workers=1 --stacktrace testReleaseUnitTest assembleRelease -PaetheryKeystore=release.keystore -PtargetAbi=arm64-v8a
 
       - name: Verify APK signatures
         run: |
