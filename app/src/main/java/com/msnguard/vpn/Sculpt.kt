@@ -125,77 +125,85 @@ object Sculpt {
         val dialTextShift: Float,
     )
 
+    /**
+     * Liquid Glass Dark.
+     *
+     * A crisp, luminous top sheen (stronger radial specular and a bright ice
+     * bevel along the top edge) over a slightly deeper body gradient, with a
+     * soft bottom inner shadow so each surface reads as a sheet of glass with
+     * real thickness rather than a flat dark panel.
+     */
     val DARK_LIGHTING = Lighting(
-        topLift = 0.09f,
-        bottomDrop = 0.09f,
-        specular = 0.13f,
-        innerShadow = 0.30f,
-        pressedInnerShadow = 0.45f,
-        bevel = 0.22f,
-        pressedBevel = 0.05f,
+        topLift = 0.12f,
+        bottomDrop = 0.13f,
+        specular = 0.26f,
+        innerShadow = 0.34f,
+        pressedInnerShadow = 0.48f,
+        bevel = 0.40f,
+        pressedBevel = 0.08f,
         bevelColor = Color.WHITE,
         elevationDp = 0f,
         elevationAlpha = 0f,
-        defaultOutline = Color.argb(28, 255, 255, 255),
-        recessOutline = Color.argb(20, 255, 255, 255),
-        dialShadowAlpha = 0.65f,
-        dialSpecular = 0.16f,
-        dialSheen = 0.085f,
-        dialInnerShadow = 0.30f,
+        // Cool ice hairline instead of plain white: reads as a glass edge on the
+        // sapphire-slate canvas without turning into a hard border.
+        defaultOutline = Color.argb(36, 170, 220, 255),
+        recessOutline = Color.argb(26, 150, 210, 255),
+        dialShadowAlpha = 0.60f,
+        dialSpecular = 0.26f,
+        dialSheen = 0.12f,
+        dialInnerShadow = 0.32f,
         dialInnerShadowColor = Color.BLACK,
-        dialEdgeStrong = 0.24f,
-        dialEdgeSoft = 0.05f,
+        dialEdgeStrong = 0.38f,
+        dialEdgeSoft = 0.06f,
         recessScale = 1f,
-        dialBodyLift = 0.11f,
-        dialBodyDrop = 0.16f,
+        dialBodyLift = 0.14f,
+        dialBodyDrop = 0.18f,
         dialTextShift = 0.55f,
     )
 
     /**
-     * Light-palette lighting. Numbers, not vibes:
-     * a white card can only go 0% brighter, so [topLift] is tiny and the visible
-     * separation is carried by [elevationDp] — an 8dp shadow at 22% under a
-     * white card on a `#EEF1F4` page, which is the same figure the HTML preview
-     * used (`0 6px 16px -8px rgba(17,26,31,.20)`).
+     * Liquid Glass Frost lighting.
+     *
+     * The same luminous white top bevel as the dark model — on the ice-tinted
+     * glass that hairline reads as a frosted highlight — paired with a softer,
+     * wider diffused drop shadow ([elevationDp] 8dp at 16%) instead of a hard
+     * dark inner shadow. A slight top specular keeps the surface feeling wet
+     * glass rather than paper; the body gradient stays shallow because a white
+     * card has no headroom to brighten.
      */
     val LIGHT_LIGHTING = Lighting(
-        topLift = 0.02f,
-        bottomDrop = 0.05f,
-        specular = 0f,
+        topLift = 0.03f,
+        bottomDrop = 0.04f,
+        specular = 0.07f,
         innerShadow = 0.05f,
-        pressedInnerShadow = 0.14f,
-        bevel = 0.05f,
-        pressedBevel = 0.10f,
-        bevelColor = Color.BLACK,
-        // 6dp, not the preview's 8: the shadow has to be reserved out of the
-        // view's own box (see GlassDrawable.draw), and every dp of blur costs two
-        // dp of card height. 6dp at 24% is the same visual weight as 8dp at 20%
-        // and gives the layout 4dp back.
-        elevationDp = 6f,
-        elevationAlpha = 0.24f,
-        defaultOutline = Color.argb(28, 17, 26, 31),
-        recessOutline = Color.argb(22, 17, 26, 31),
-        // A light dial cannot be lit by adding white — the disc is already near
-        // white. Depth comes from a soft outer shadow (0.18, well below the dark
-        // model's 0.65 so it reads as paper, not soot) and a black bevel that is
-        // strong at the BOTTOM. The travelling sheen is kept but halved: on a
-        // light disc it is a subtle wipe rather than a glint.
-        dialShadowAlpha = 0.18f,
-        dialSpecular = 0.05f,
-        dialSheen = 0.04f,
-        dialInnerShadow = 0.07f,
+        pressedInnerShadow = 0.12f,
+        bevel = 0.34f,
+        pressedBevel = 0.12f,
+        bevelColor = Color.WHITE,
+        // 8dp, soft: the shadow has to be reserved out of the view's own box
+        // (see GlassDrawable.draw); 8dp at 16% reads as a diffuse frost shadow
+        // rather than the paper shadow of the old porcelain palette.
+        elevationDp = 8f,
+        elevationAlpha = 0.16f,
+        defaultOutline = Color.argb(32, 15, 31, 51),
+        recessOutline = Color.argb(24, 15, 31, 51),
+        // The light dial is white glass lit from above: a gentle white specular
+        // and white top edge, a soft pale shadow underneath, and a faint sheen
+        // band while connected.
+        dialShadowAlpha = 0.16f,
+        dialSpecular = 0.10f,
+        dialSheen = 0.06f,
+        dialInnerShadow = 0.06f,
         dialInnerShadowColor = Color.BLACK,
-        dialEdgeStrong = 0.06f,
-        dialEdgeSoft = 0.14f,
+        dialEdgeStrong = 0.34f,
+        dialEdgeSoft = 0.08f,
         // 0.22: the deepest call site asks for 0.30, which on white becomes
-        // darken(0.066) = #EEEEEE — the canvas grey. So the deepest well on the
-        // light palette is exactly "as dark as the page", and the shallower ones
-        // land between that and white. Nothing sinks below the page, which is
+        // darken(0.066) — the page grey. Nothing sinks below the page, which is
         // what stops a light theme looking like it has holes in it.
         recessScale = 0.22f,
         dialBodyLift = 0.03f,
         dialBodyDrop = 0.06f,
-        // darken(mint #0E9C82, 0.30) = #0A6D5B: 6.9:1 on the white dial face.
+        // darken(sky #0EA5E9, 0.30) = #0A749F: 5.2:1 on the white dial face.
         dialTextShift = -0.30f,
     )
 

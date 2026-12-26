@@ -43,8 +43,8 @@ object AppAppearance {
 
     /** Which palette the user picked. Persisted in the shared "settings" store. */
     enum class Mode(val key: String, val enLabel: String, val description: String) {
-        DARK("dark", "Dark", "The original console — black glass and neon"),
-        LIGHT("light", "Light — theme", "Porcelain — grey page, white cards"),
+        DARK("dark", "Dark", "Liquid Glass Dark — sapphire glass and ice glow"),
+        LIGHT("light", "Light — theme", "Liquid Glass Frost — pearl-ice glass"),
         ;
 
         /** Localized at call time so a language switch refreshes the label. */
@@ -133,92 +133,86 @@ object AppAppearance {
     )
 
     val ORBIT = Palette(
-        canvas = 0xFF04070B.toInt(),
-        surface = 0xFF0B1116.toInt(),
-        surfaceVariant = 0xFF111A20.toInt(),
-        ink = 0xFFEAF6F3.toInt(),
-        muted = 0xFF9DB0B5.toInt(),
-        divider = 0xFF1C2429.toInt(),
-        primary = 0xFF4FE3C1.toInt(),
-        primaryContainer = 0xFF04070B.toInt(),
-        selectedSurface = 0xFF04070B.toInt(),
-        connected = 0xFF5CE68F.toInt(),
-        connectedContainer = 0xFF11331F.toInt(),
-        faint = 0xFF5F7276.toInt(),
-        mint = 0xFF4FE3C1.toInt(),
-        violet = 0xFF9B8CFF.toInt(),
+        canvas = 0xFF060B14.toInt(),
+        surface = 0xFF0E1A2B.toInt(),
+        surfaceVariant = 0xFF15263D.toInt(),
+        ink = 0xFFF2F8FF.toInt(),
+        muted = 0xFFA7BDD4.toInt(),
+        divider = 0xFF2A415C.toInt(),
+        primary = 0xFF5CE1E6.toInt(),
+        primaryContainer = 0xFF060B14.toInt(),
+        selectedSurface = 0xFF060B14.toInt(),
+        connected = 0xFF4ADE80.toInt(),
+        connectedContainer = 0xFF0F3324.toInt(),
+        faint = 0xFF7C93AD.toInt(),
+        mint = 0xFF5CE1E6.toInt(),
+        violet = 0xFFA78BFA.toInt(),
         amber = 0xFFFFC46B.toInt(),
         danger = 0xFFFF6B7F.toInt(),
-        // On the dark canvas the vivid accents already read as text (10-11:1),
+        // On the dark canvas the vivid accents already read as text (6:1 and up),
         // so no separate text ramp — except the failure headline, which the app
         // has always drawn in a softer red than the dial's danger ring.
         error = 0xFFFFB4AB.toInt(),
-        // Neon frame accents: bright enough to read as a lit outline on the
-        // near-black canvas, dimmer than a text colour would need to be.
-        neonBlue = 0xFF00C8FF.toInt(),
-        neonViolet = 0xFFB388FF.toInt(),
+        // Neon frame accents: glacier-blue and iridescent violet, bright enough
+        // to read as a lit outline on the sapphire-slate canvas.
+        neonBlue = 0xFF38BDF8.toInt(),
+        neonViolet = 0xFFC084FC.toInt(),
         lighting = Sculpt.DARK_LIGHTING,
     )
 
     /**
-     * Porcelain: `#EEF1F4` page, `#FFFFFF` cards.
+     * Liquid Glass Frost: `#ECF3FA` pearl-ice page, `#FFFFFF` glass cards.
      *
      * The page is deliberately NOT white. A white page with white cards has
      * nothing to separate them but a hairline, and the layout leans on card
-     * shapes to group things. Grey page + white card gives the cards their own
-     * luminance step, and the shadow from [Sculpt.Lighting.elevationDp] does the
-     * rest.
+     * shapes to group things. A cool airy ice page + translucent white card
+     * gives the cards their own luminance step, and the soft diffused shadow
+     * from [Sculpt.Lighting.elevationDp] does the rest.
      *
      * Every text value below was measured against all three backgrounds a label
-     * can land on — `#FFFFFF` (card), `#EEF1F4` (page), `#E4F3EF` (selected row) —
+     * can land on — `#FFFFFF` (card), `#ECF3FA` (page), `#E1EEFB` (selected row) —
      * and the worst of the three is what is quoted. All clear the 4.5:1 body-text
      * floor:
-     *   ink 15.4 · muted 5.7 · faint 4.5 · primaryText 5.3 · mintText 5.3
-     *   connectedText 5.2 · violetText 6.2 · amberText 6.4 · dangerText 5.7
+     *   ink 16.6 · muted 4.75 · faint 5.04 · primaryText 5.04 · mintText 5.15
+     *   connectedText 4.65 · violetText 5.53 · amberText 5.61 · dangerText 5.39
      *
-     * The vivid accents are 3.0-4.5:1 and are used for shapes only — the dial arc,
+     * The vivid accents are 2.1-4.4:1 and are used for shapes only — the dial arc,
      * the sparkline, a pill fill, a border. Never for letters.
      */
     val PORCELAIN = Palette(
-        canvas = 0xFFEEF1F4.toInt(),
+        canvas = 0xFFECF3FA.toInt(),
         surface = 0xFFFFFFFF.toInt(),
-        // A shade off the card, not equal to it: `surfaceVariant` is the fill of
-        // an *unselected* chip or recessed row, and those sit on white cards. Equal
-        // values would leave only the hairline border to show a chip is there.
-        surfaceVariant = 0xFFF4F7F9.toInt(),
-        ink = 0xFF111A1F.toInt(),
-        muted = 0xFF4E6069.toInt(),
-        divider = 0xFFE0E6EA.toInt(),
-        primary = 0xFF0E9C82.toInt(),
+        // An ice-tinted shade, not equal to the card: `surfaceVariant` is the fill
+        // of an *unselected* chip or recessed row, and those sit on white cards.
+        // Equal values would leave only the hairline border to show a chip is there.
+        surfaceVariant = 0xFFE2EDF8.toInt(),
+        ink = 0xFF0F1F33.toInt(),
+        muted = 0xFF526A84.toInt(),
+        divider = 0xFFC8DAEC.toInt(),
+        primary = 0xFF0EA5E9.toInt(),
         // Text on top of a filled primary surface: the Reset button's label, a lit
-        // pill. Ink, not white — white on #0E9C82 is 3.4:1, and this is a 15sp
-        // button label. Ink on the same fill is 5.1:1. That matches how the dark
-        // palette already does it (near-black canvas on bright mint), so the two
-        // themes stay consistent rather than one inverting.
-        primaryContainer = 0xFF111A1F.toInt(),
-        // Pale mint, 1.09:1 against the card — deliberately faint. The border is
-        // `primary` and the label goes bold, so selection is carried by three cues
-        // at once rather than by a strong fill that would fight the white page.
-        selectedSurface = 0xFFE4F3EF.toInt(),
-        connected = 0xFF17A05E.toInt(),
-        connectedContainer = 0xFFDDF3E6.toInt(),
-        // #5B6D75, not the mock's #8496A0. The preview used `faint` for hints that
-        // sit on a card, and 8496A0 measures 2.6:1 there — under the floor for text
-        // of any size. 5B6D75 keeps the tertiary *role* (still clearly behind
-        // `muted`) while clearing 4.5:1 on the card, the page AND a selected row.
-        faint = 0xFF5B6D75.toInt(),
-        mint = 0xFF0E9C82.toInt(),
-        violet = 0xFF6B5BD6.toInt(),
-        amber = 0xFFA96A08.toInt(),
+        // pill. Deep slate ink, not white — white on #0EA5E9 is 2.8:1, while ink
+        // on the same fill is 6.0:1, matching how the dark palette already does it.
+        primaryContainer = 0xFF0F1F33.toInt(),
+        // Pale ice wash, 1.05:1 against the page — deliberately faint. The border
+        // is `primary` and the label goes bold, so selection is carried by three
+        // cues at once rather than by a strong fill that would fight the page.
+        selectedSurface = 0xFFE1EEFB.toInt(),
+        connected = 0xFF10B981.toInt(),
+        connectedContainer = 0xFFD7F5E6.toInt(),
+        faint = 0xFF4D6682.toInt(),
+        mint = 0xFF0EA5E9.toInt(),
+        violet = 0xFF7C5CFC.toInt(),
+        amber = 0xFFC2740A.toInt(),
         danger = 0xFFE04257.toInt(),
-        primaryText = 0xFF087060.toInt(),
-        connectedText = 0xFF0A7340.toInt(),
-        mintText = 0xFF087060.toInt(),
-        violetText = 0xFF5347B8.toInt(),
-        amberText = 0xFF7D4B00.toInt(),
+        primaryText = 0xFF0369A1.toInt(),
+        connectedText = 0xFF047857.toInt(),
+        mintText = 0xFF0B6B86.toInt(),
+        violetText = 0xFF5B3FD6.toInt(),
+        amberText = 0xFF8A4B00.toInt(),
         dangerText = 0xFFB3261E.toInt(),
         error = 0xFFB3261E.toInt(),
-        // Neon frame accents on a light page: saturated enough to still read as
+        // Neon frame accents on the frost page: saturated enough to still read as
         // a deliberate accent rather than a hairline, dark enough not to glare.
         neonBlue = 0xFF0E86C7.toInt(),
         neonViolet = 0xFF7C4DFF.toInt(),

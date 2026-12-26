@@ -15,19 +15,19 @@
     <style name="Theme.MsnGuard" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <!-- mint / neon accents, straight from the approved mock -->
-        <item name="colorPrimary">#4FE3C1</item>
-        <item name="colorOnPrimary">#04070B</item>
-        <item name="colorSecondary">#9B8CFF</item>
+        <item name="colorPrimary">#5CE1E6</item>
+        <item name="colorOnPrimary">#060B14</item>
+        <item name="colorSecondary">#A78BFA</item>
         <item name="colorError">#FF6B7F</item>
         <!-- void / raised / recessed surfaces -->
-        <item name="android:colorBackground">#04070B</item>
-        <item name="colorSurface">#0B1116</item>
-        <item name="colorOnSurface">#EAF6F3</item>
-        <item name="colorSurfaceVariant">#111A20</item>
-        <item name="colorOnSurfaceVariant">#9DB0B5</item>
-        <item name="colorOutline">#1C2429</item>
-        <item name="android:navigationBarColor">#04070B</item>
-        <item name="android:statusBarColor">#04070B</item>
+        <item name="android:colorBackground">#060B14</item>
+        <item name="colorSurface">#0E1A2B</item>
+        <item name="colorOnSurface">#F2F8FF</item>
+        <item name="colorSurfaceVariant">#15263D</item>
+        <item name="colorOnSurfaceVariant">#A7BDD4</item>
+        <item name="colorOutline">#2A415C</item>
+        <item name="android:navigationBarColor">#060B14</item>
+        <item name="android:statusBarColor">#060B14</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MsnGuard.AlertDialog</item>
@@ -39,7 +39,7 @@
       the Orbit console appears.
     -->
     <style name="Theme.MsnGuard.Starting" parent="Theme.MsnGuard">
-        <item name="android:windowBackground">#04070B</item>
+        <item name="android:windowBackground">#060B14</item>
    </style>
 
     <!--
@@ -58,9 +58,9 @@
 
     <style name="ThemeOverlay.MsnGuard.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MsnGuard.Dialog</item>
-        <item name="colorSurface">#0B1116</item>
-        <item name="colorOnSurface">#EAF6F3</item>
-        <item name="colorPrimary">#4FE3C1</item>
+        <item name="colorSurface">#0E1A2B</item>
+        <item name="colorOnSurface">#F2F8FF</item>
+        <item name="colorPrimary">#5CE1E6</item>
    </style>
 
     <style name="ShapeAppearance.MsnGuard.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
@@ -83,18 +83,18 @@
     -->
     <style name="Theme.MsnGuard.Light" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="colorPrimary">#0E9C82</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondary">#6B5BD6</item>
+        <item name="colorPrimary">#0EA5E9</item>
+        <item name="colorOnPrimary">#0F1F33</item>
+        <item name="colorSecondary">#7C5CFC</item>
         <item name="colorError">#B3261E</item>
-        <item name="android:colorBackground">#EEF1F4</item>
+        <item name="android:colorBackground">#ECF3FA</item>
         <item name="colorSurface">#FFFFFF</item>
-        <item name="colorOnSurface">#111A1F</item>
-        <item name="colorSurfaceVariant">#FFFFFF</item>
-        <item name="colorOnSurfaceVariant">#4E6069</item>
-        <item name="colorOutline">#E0E6EA</item>
-        <item name="android:navigationBarColor">#EEF1F4</item>
-        <item name="android:statusBarColor">#EEF1F4</item>
+        <item name="colorOnSurface">#0F1F33</item>
+        <item name="colorSurfaceVariant">#E2EDF8</item>
+        <item name="colorOnSurfaceVariant">#526A84</item>
+        <item name="colorOutline">#C8DAEC</item>
+        <item name="android:navigationBarColor">#ECF3FA</item>
+        <item name="android:statusBarColor">#ECF3FA</item>
         <!-- Dark icons in the bars: the bars are now near-white. -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
@@ -104,7 +104,7 @@
     <style name="ThemeOverlay.MsnGuard.Light.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MsnGuard.Dialog</item>
         <item name="colorSurface">#FFFFFF</item>
-        <item name="colorOnSurface">#111A1F</item>
-        <item name="colorPrimary">#087060</item>
+        <item name="colorOnSurface">#0F1F33</item>
+        <item name="colorPrimary">#0369A1</item>
    </style>
 </resources>
